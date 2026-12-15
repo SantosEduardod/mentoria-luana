@@ -9,47 +9,81 @@
   const canvas = cine && cine.querySelector(".cine-canvas");
   if (cine && canvas && S.frames && S.frames.total) {
     const ctx = canvas.getContext("2d");
+    const palco = cine.querySelector(".cine-palco");
     const total = S.frames.total;
     const padrao = celular ? S.frames.mobile : S.frames.desktop;
     const src = (i) => padrao.replace("{n}", String(i + 1).padStart(4, "0"));
-    const quadros = new Array(total);
+    const quadros = new Array(total);   // Image por quadro
+    const prontos = new Uint8Array(total); // 1 = baixado E já decodificado (troca sem engasgo)
     const momentos = [...cine.querySelectorAll(".momento")];
-    let alvo = 0, atual = 0, desenhado = -1;
+    let alvo = 0, atual = 0, desenhado = -1, emVoo = 0;
+    const MAX_EM_VOO = celular ? 4 : 6;
 
     const carregar = (i) => {
-      if (quadros[i]) return quadros[i];
+      if (i < 0 || i >= total || quadros[i]) return;
       const img = new Image();
       img.decoding = "async";
+      quadros[i] = img;
+      emVoo++;
+      const fim = () => { emVoo--; bombear(); };
+      img.onload = () => {
+        // decodifica antes de usar: o desenho na hora da rolagem fica leve
+        (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => {
+          prontos[i] = 1;
+          if (desenhado === -1 || Math.abs(Math.round(atual) - i) < Math.abs(Math.round(atual) - desenhado)) desenhar(Math.round(atual), true);
+          fim();
+        });
+      };
+      img.onerror = fim;
       img.src = src(i);
-      img.onload = () => { if (Math.round(atual) === i || desenhado === -1) desenhar(i, true); };
-      return (quadros[i] = img);
     };
 
-    // Carrega em passadas (1 a cada 8, depois 1 a cada 4…) para cobrir o filme inteiro cedo
+    // Ordem de fundo: passadas (1 a cada 8, depois 4, 2, 1) para cobrir o filme inteiro cedo
+    const fila = [];
+    for (const passo of [8, 4, 2, 1]) for (let i = 0; i < total; i += passo) if (!fila.includes(i)) fila.push(i);
+    let k = 0, liberado = false;
+
+    // Prioridade: os quadros logo à frente (e um pouco atrás) de onde a pessoa está
+    const proximoUrgente = () => {
+      const c = Math.round(alvo);
+      for (let d = 0; d <= 14; d++) {
+        if (c + d < total && !quadros[c + d]) return c + d;
+        if (d <= 4 && c - d >= 0 && !quadros[c - d]) return c - d;
+      }
+      return -1;
+    };
+    function bombear() {
+      if (!liberado) return;
+      while (emVoo < MAX_EM_VOO) {
+        let i = proximoUrgente();
+        if (i < 0) { while (k < fila.length && quadros[fila[k]]) k++; if (k >= fila.length) return; i = fila[k++]; }
+        carregar(i);
+      }
+    }
+
     carregar(0);
     if (!reduzir) {
-      const fila = [];
-      for (const passo of [8, 4, 2, 1]) for (let i = 0; i < total; i += passo) if (!fila.includes(i)) fila.push(i);
-      let k = 0;
-      const lote = () => { for (let n = 0; n < 6 && k < fila.length; n++) carregar(fila[k++]); if (k < fila.length) setTimeout(lote, 40); };
       // só começa a baixar o resto do vídeo depois que a página abriu (não disputa com o título e as fontes)
-      const comecar = () => setTimeout(lote, 300);
+      const comecar = () => setTimeout(() => { liberado = true; bombear(); }, 300);
       if (document.readyState === "complete") comecar(); else addEventListener("load", comecar, { once: true });
     }
 
-    const pronto = (i) => quadros[i] && quadros[i].complete && quadros[i].naturalWidth;
     const maisProximo = (i) => {
       for (let d = 0; d < total; d++) {
-        if (pronto(i - d)) return i - d;
-        if (pronto(i + d)) return i + d;
+        if (i - d >= 0 && prontos[i - d]) return i - d;
+        if (i + d < total && prontos[i + d]) return i + d;
       }
       return -1;
     };
 
+    let largAnt = 0, altAnt = 0;
     const ajustar = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(canvas.clientWidth * dpr);
-      canvas.height = Math.round(canvas.clientHeight * dpr);
+      const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+      // no celular a barra de endereço some/aparece e dispara "resize": se o tamanho real não mudou, não limpa o vídeo
+      if (w === largAnt && h === altAnt) return;
+      largAnt = w; altAnt = h;
+      canvas.width = w; canvas.height = h;
       desenhado = -1;
       desenhar(Math.round(atual), true);
     };
@@ -65,9 +99,10 @@
       desenhado = j;
     }
 
+    // altura do palco (100svh) é estável: não muda quando a barra do navegador aparece/some
     const progresso = () => {
       const r = cine.getBoundingClientRect();
-      const curso = cine.offsetHeight - innerHeight;
+      const curso = cine.offsetHeight - palco.clientHeight;
       return Math.min(1, Math.max(0, -r.top / (curso || 1)));
     };
 
@@ -79,12 +114,17 @@
       cine.classList.toggle("andou", p > 0.02);
     };
 
+    let alvoAnt = -1;
     const quadro = () => {
-      alvo = progresso() * (total - 1);
-      atual += (alvo - atual) * 0.18; // suaviza: sensação de filme, não de slide
-      if (Math.abs(alvo - atual) < 0.05) atual = alvo;
-      desenhar(Math.round(atual));
-      atualizarMomentos(atual / (total - 1));
+      const r = cine.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) { // só trabalha com a abertura na tela
+        alvo = progresso() * (total - 1);
+        if (Math.round(alvo) !== alvoAnt) { alvoAnt = Math.round(alvo); bombear(); }
+        atual += (alvo - atual) * 0.18; // suaviza: sensação de filme, não de slide
+        if (Math.abs(alvo - atual) < 0.05) atual = alvo;
+        desenhar(Math.round(atual));
+        atualizarMomentos(atual / (total - 1));
+      }
       requestAnimationFrame(quadro);
     };
 
