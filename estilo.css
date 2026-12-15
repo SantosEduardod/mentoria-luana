@@ -540,3 +540,9 @@ h1 em, h2 em { font-style: italic; color: var(--acento); }
 
 /* ── Abertura: título em duas linhas fixas ─────────────────────────────── */
 .titulo-abertura em { color: #c9a46a; font-style: italic; }
+
+/* ── Desempenho e acessibilidade ───────────────────────────────────────── */
+/* dourado de texto mais fechado: contraste AA sobre o creme (borda continua #C9A46A) */
+.menu-cta, .topo .menu-cta { color: #8a6a2f; }
+.menu-cta:hover, .menu-cta:focus-visible, .menu-cta:active { color: #fff; }
+.rodape-painel a { color: #8a6a2f; }
