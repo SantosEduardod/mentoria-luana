@@ -1,4 +1,12 @@
 window.SITE = {
+  /* ── PREENCHA AQUI ─────────────────────────────────────────────────────
+     Enquanto estiverem como "[CNPJ]", "[EMAIL]" ou vazios, essas linhas
+     ficam escondidas no rodapé e na Política de Privacidade.            */
+  CNPJ: "[CNPJ]",            // ex.: "12.345.678/0001-90"
+  EMAIL: "[EMAIL]",          // ex.: "contato@luanarohenkohl.com.br"
+  META_PIXEL_ID: "",         // ex.: "123456789012345" → liga a barra de cookies e o Pixel (só após "Aceitar")
+  /* ───────────────────────────────────────────────────────────────────── */
+
   nome: "Luana Rohenkohl",
 
   whatsapp: {

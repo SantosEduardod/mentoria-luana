@@ -557,3 +557,47 @@ h1 em, h2 em { font-style: italic; color: var(--acento); }
     text-wrap: balance;
   }
 }
+
+/* ── Privacidade: aviso sob os botões, rodapé, barra de cookies, página da política ── */
+[hidden] { display: none !important; }
+p.aviso-whats, .final-conteudo p.aviso-whats { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--texto-suave); }
+.aviso-whats a { color: #8a6a2f; text-decoration: underline; text-underline-offset: 2px; }
+.momento--centro .aviso-whats, .trilha-botao + .aviso-whats, .final-botao + .aviso-whats { text-align: center; }
+.link-cookies { background: none; border: 0; padding: 0; font: inherit; color: #8a6a2f; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+.barra-cookies {
+  position: fixed; z-index: 70; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(560px, calc(100% - 32px)); display: flex; align-items: center; gap: 14px 18px;
+  padding: 12px 14px 12px 18px; border-radius: 16px; font-size: 13px; line-height: 1.45;
+  background: rgb(251 245 242 / .96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgb(201 164 106 / .4); box-shadow: 0 10px 30px rgb(46 38 32 / .14);
+}
+.barra-cookies p { margin: 0; flex: 1; color: var(--texto); }
+.barra-cookies a { color: #8a6a2f; }
+.barra-cookies-botoes { display: flex; gap: 8px; flex-shrink: 0; }
+.barra-cookies button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; border: 1px solid #c9a46a; background: transparent; color: #8a6a2f; }
+.barra-cookies button.aceitar { background: #8a6a2f; border-color: #8a6a2f; color: #fff; }
+.com-barra-cookies .whats { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 84px); }
+@media (max-width: 520px) {
+  .barra-cookies { flex-direction: column; align-items: stretch; text-align: center; }
+  .barra-cookies-botoes button { flex: 1; }
+  .com-barra-cookies .whats { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 130px); }
+}
+
+.pagina-legal .topo { background: rgb(251 245 242 / .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.politica { padding: 130px var(--gutter) 80px; }
+.politica article { max-width: 680px; margin: 0 auto; }
+.politica h1 { font-size: clamp(36px, 5vw, 56px); margin-bottom: .3em; }
+.politica h2 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 400; margin: 1.8em 0 .5em; }
+.politica p, .politica li { font-size: 17px; line-height: 1.7; color: var(--texto); }
+.politica ul { padding-left: 1.2em; margin: 0 0 1em; }
+.politica li { margin-bottom: .5em; }
+.politica li::marker { color: #c9a46a; }
+.politica a:not(.botao) { color: #8a6a2f; }
+.politica-data { font-size: 14px !important; color: var(--texto-suave) !important; }
+.politica-intro { font-family: var(--fonte-titulo); font-style: italic; font-size: 21px !important; }
+.politica-voltar { display: flex; width: fit-content; margin: 48px auto 0; }
+@media (max-width: 760px) {
+  .politica { padding: 100px 22px 60px; }
+  .politica p, .politica li { font-size: 16px; }
+}
