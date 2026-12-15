@@ -21,8 +21,8 @@ window.SITE = {
   contato: null,
 
   frames: {
-    total: 108,
-    desktop: "assets/frames/desktop/f_{n}.webp?v=2",
-    mobile: "assets/frames/mobile/f_{n}.webp?v=2",
+    total: 118,
+    desktop: "assets/frames/v3/desktop/f_{n}.webp",
+    mobile: "assets/frames/v3/mobile/f_{n}.webp",
   },
 };
