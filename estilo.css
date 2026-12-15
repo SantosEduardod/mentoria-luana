@@ -546,3 +546,14 @@ h1 em, h2 em { font-style: italic; color: var(--acento); }
 .menu-cta, .topo .menu-cta { color: #8a6a2f; }
 .menu-cta:hover, .menu-cta:focus-visible, .menu-cta:active { color: #fff; }
 .rodape-painel a { color: #8a6a2f; }
+
+/* ── Abertura no celular: frases dos momentos 2 e 3 mais legíveis ──────── */
+@media (max-width: 760px) {
+  .momento { bottom: 96px; }               /* acima do botão flutuante do WhatsApp */
+  .momento--direita .painel { text-align: center; }
+  .destaque {
+    font-family: var(--fonte-texto); font-weight: 500;
+    font-size: 21px; line-height: 1.45; letter-spacing: -.005em;
+    text-wrap: balance;
+  }
+}
