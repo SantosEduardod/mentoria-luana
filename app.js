@@ -81,7 +81,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
       // no celular a barra de endereço some/aparece e dispara "resize": se o tamanho real não mudou, não limpa o vídeo
-      if (w === largAnt && h === altAnt) return;
+      if (!w || !h || (w === largAnt && h === altAnt && canvas.width === w && canvas.height === h)) return;
       largAnt = w; altAnt = h;
       canvas.width = w; canvas.height = h;
       desenhado = -1;
@@ -118,6 +118,7 @@
     const quadro = () => {
       const r = cine.getBoundingClientRect();
       if (r.bottom > 0 && r.top < innerHeight) { // só trabalha com a abertura na tela
+        ajustar(); // confere o tamanho real a cada quadro: o Safari do iPhone às vezes muda a tela sem avisar ("resize"), e o vídeo ficava esticado
         alvo = progresso() * (total - 1);
         if (Math.round(alvo) !== alvoAnt) { alvoAnt = Math.round(alvo); bombear(); }
         atual += (alvo - atual) * 0.18; // suaviza: sensação de filme, não de slide
@@ -129,6 +130,9 @@
     };
 
     addEventListener("resize", ajustar);
+    addEventListener("orientationchange", ajustar);
+    addEventListener("pageshow", ajustar); // volta pelo "voltar" do navegador ou ao reabrir a aba
+    if (window.ResizeObserver) new ResizeObserver(ajustar).observe(canvas);
     ajustar();
     if (reduzir) atualizarMomentos(0);
     else requestAnimationFrame(quadro);
