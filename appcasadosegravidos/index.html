@@ -83,7 +83,7 @@ summary::-webkit-details-marker{display:none}
 input[type=date]{width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);margin-top:6px;min-height:48px}
 .k1{border-top:1px solid var(--line)}.k1:first-child{border-top:0}
 .k1 summary{padding:14px 0;min-height:52px;font-weight:700}
-.k1 .frase{margin:0 0 14px}
+.k1 .frase{margin:0 0 18px}.k1 summary{padding:16px 0}
 </style></head><body>
 <div class="wrap" id="app"></div>
 <script>
@@ -124,7 +124,7 @@ function render(){
       h+=`<div class="card" style="margin-top:14px"><label class="fl">Data prevista do parto</label><input type="date" id="due" value="${S.due||''}"><label class="fl" style="margin-top:12px">Se o bebê já nasceu, a data</label><input type="date" id="birth" value="${S.birth||''}">${pos?`<p style="font:400 24px/1.2 'DM Serif Display',serif;margin:14px 0 0">${pos.pp?'Bebê com '+pos.w+' semana'+(pos.w===1?'':'s'):'Semana '+pos.w+' da gestação'}</p>`:''}</div>`;
       D.sas.forEach((f,fi)=>{const here=pos&&(!!f.pp===!!pos.pp)&&pos.w>=f.from&&pos.w<=f.to;const nd=f.items.filter((_,ii)=>S.sd[fi+'_'+ii]).length;
         h+=`<details class="d" ${here?'open':''}><summary><span class="n" style="${here?'background:var(--rose);color:#fff':''}">${fi+1}</span><span class="st"><b>${esc(f.t)}${here?' · tu tá aqui':''}</b><span>${esc(f.w)} · ${nd} de ${f.items.length}</span></span></summary><div class="body">`;
-        f.items.forEach((it,ii)=>{const k=fi+'_'+ii,ok=!!S.sd[k];h+=`<div style="border-top:1px solid var(--line);padding:10px 0"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-s="${k}" ${ok?'checked':''} style="width:22px;height:22px;accent-color:var(--rose);flex:none;margin-top:2px"><span style="${ok?'text-decoration:line-through;color:var(--soft)':''}">${esc(it[0])}</span></label>${it[1]?`<div class="frase" style="font-size:16px;margin:8px 0 0 32px">“${esc(it[1])}”</div>`:''}</div>`});
+        f.items.forEach((it,ii)=>{const k=fi+'_'+ii,ok=!!S.sd[k];h+=`<div style="border-top:1px solid var(--line);padding:16px 0"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-s="${k}" ${ok?'checked':''} style="width:22px;height:22px;accent-color:var(--rose);flex:none;margin-top:2px"><span style="${ok?'text-decoration:line-through;color:var(--soft)':''}">${esc(it[0])}</span></label>${it[1]?`<div class="frase" style="font-size:16px;margin:10px 0 4px 32px">“${esc(it[1])}”</div>`:''}</div>`});
         if(f.care)h+=`<div class="care">${esc(f.care)}</div>`;
         h+=`</div></details>`});
     }
