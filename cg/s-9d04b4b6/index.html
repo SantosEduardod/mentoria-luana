@@ -119,8 +119,7 @@ function render(){
     if(!ALL){h+=locked('O kit de emergência chega no dia 8.','12 situações da gravidez com o que falar na hora. Ele aparece na tua área de membros.')}
     else{h+=`<p class="intro">Brigou ou travou? Acha a tua situação e fala isso pra ele.</p><div class="card kit">${D.kit.map((k,i)=>`<details class="k1"><summary>${esc(k[0])}</summary><div class="frase">“${esc(k[1])}”</div></details>`).join('')}</div>`}
   }else if(tab==='s'){
-    if(!ALL){h+=locked('O semana a semana chega no dia 8.','O que conversar em cada fase da gestação, até o bebê fazer 3 meses.')}
-    else{
+    {
       const pos=where();
       h+=`<div class="card" style="margin-top:14px"><label class="fl">Data prevista do parto</label><input type="date" id="due" value="${S.due||''}"><label class="fl" style="margin-top:12px">Se o bebê já nasceu, a data</label><input type="date" id="birth" value="${S.birth||''}">${pos?`<p style="font:400 24px/1.2 'DM Serif Display',serif;margin:14px 0 0">${pos.pp?'Bebê com '+pos.w+' semana'+(pos.w===1?'':'s'):'Semana '+pos.w+' da gestação'}</p>`:''}</div>`;
       D.sas.forEach((f,fi)=>{const here=pos&&(!!f.pp===!!pos.pp)&&pos.w>=f.from&&pos.w<=f.to;const nd=f.items.filter((_,ii)=>S.sd[fi+'_'+ii]).length;
@@ -132,7 +131,7 @@ function render(){
   }else{
     D.semanas.forEach((w,wi)=>{
       h+=`<div class="wk"><div class="k">Semana ${w.n}</div><h2>${esc(w.t)}</h2><p>${esc(w.d)}</p></div>`;
-      if(!ALL&&wi===2){h+=locked('A semana 3 chega no dia 8.','Junto com o kit de emergência e o semana a semana, na tua área de membros.');return}
+      if(!ALL&&wi===2){h+=locked('A semana 3 chega no dia 8.','Junto com o kit de emergência, na tua área de membros.');return}
       for(let i=wi*7;i<wi*7+7;i++){
         const n=i+1,d=D.dias[i],done=!!S.done[n];
         let b='';
