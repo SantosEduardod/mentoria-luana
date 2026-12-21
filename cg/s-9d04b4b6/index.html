@@ -91,7 +91,7 @@ const D={"semanas": [{"n": 1, "t": "Eu e ele antes de sermos 3", "d": "Pedir sem
 const K='cg21_v1';const PARTE=2;
 const Q=new URLSearchParams(location.search);
 const PREVIA=Q.has('previa');
-const ALL=PARTE===2||PREVIA;
+const ALL=PARTE===2;
 let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 const save=()=>{if(PREVIA)return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 S.done=S.done||{};S.sd=S.sd||{};
