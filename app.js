@@ -253,9 +253,13 @@
   /* ── WhatsApp ─────────────────────────────────────────────────────────── */
   if (S.whatsapp) {
     const num = String(S.whatsapp.numero || "").replace(/\D/g, "");
-    const link = `https://wa.me/${num}?text=${encodeURIComponent(S.whatsapp.mensagem || "")}`;
+    const doAnuncio = new URLSearchParams(location.search).get("utm_source") === "meta";
+    const msg = (doAnuncio && S.whatsapp.mensagemAnuncio) || S.whatsapp.mensagem || "";
+    const link = `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
     document.querySelectorAll(".whats, [data-whats]").forEach((a) => {
       a.href = link; a.target = "_blank"; a.rel = "noopener";
+      // Clique no WhatsApp = Lead no Pixel (fbq só existe se a pessoa aceitou os cookies)
+      a.addEventListener("click", () => { if (window.fbq) window.fbq("track", "Lead"); });
     });
   }
 
