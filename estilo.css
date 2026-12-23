@@ -601,3 +601,40 @@ p.aviso-whats, .final-conteudo p.aviso-whats { margin: 12px 0 0; font-size: 12px
   .politica { padding: 100px 22px 60px; }
   .politica p, .politica li { font-size: 16px; }
 }
+
+/* ── 05 · Por que mentoria e não terapia: card à direita, foto à esquerda ─ */
+.arte--terapia { object-position: 30% 50%; }
+.terapia-nota {
+  margin-top: 26px; padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, #c9a46a 45%, transparent);
+  font-size: 14px; line-height: 1.6; color: var(--texto-suave);
+}
+@media (max-width: 860px) {
+  /* foto com altura fixa: a cabeça fica sempre no mesmo lugar (≈ 55–160px)
+     e o card começa na altura do ombro, em qualquer largura de celular */
+  .secao--terapia { margin-top: -40px; padding-top: 172px; }
+  .arte--terapia {
+    top: 0; bottom: auto; height: 480px; opacity: .85;
+    object-position: 46% 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .3) 18px, rgb(0 0 0 / .7) 36px, #000 54px, #000 calc(100% - 140px), transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .3) 18px, rgb(0 0 0 / .7) 36px, #000 54px, #000 calc(100% - 140px), transparent 100%);
+  }
+  /* card mais opaco no celular: a foto passa por trás do texto */
+  .secao--terapia .painel { background: rgb(250 246 239 / .92); }
+}
+
+/* ── Transição Luana → "Por que mentoria" (computador) ───────────────────
+   respiro creme de ~140px sem imagem + degradês longos e suaves (com
+   paradas intermediárias para não aparecer linha)                       */
+@media (min-width: 861px) {
+  #luana .arte--retrato {
+    -webkit-mask-image: linear-gradient(to left, #000 72%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 50px, #000 46%, rgb(0 0 0 / .82) 58%, rgb(0 0 0 / .55) 70%, rgb(0 0 0 / .28) 81%, rgb(0 0 0 / .09) 91%, transparent 100%);
+            mask-image: linear-gradient(to left, #000 72%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 50px, #000 46%, rgb(0 0 0 / .82) 58%, rgb(0 0 0 / .55) 70%, rgb(0 0 0 / .28) 81%, rgb(0 0 0 / .09) 91%, transparent 100%);
+  }
+  .secao--terapia { padding-top: clamp(150px, 18vh, 200px); }
+  .arte--terapia {
+    top: 140px; bottom: auto; height: calc(100% - 140px);
+    -webkit-mask-image: linear-gradient(to right, #000 38%, transparent 96%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .08) 50px, rgb(0 0 0 / .26) 100px, rgb(0 0 0 / .52) 150px, rgb(0 0 0 / .78) 200px, #000 260px, #000 calc(100% - var(--emenda)), transparent 100%);
+            mask-image: linear-gradient(to right, #000 38%, transparent 96%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .08) 50px, rgb(0 0 0 / .26) 100px, rgb(0 0 0 / .52) 150px, rgb(0 0 0 / .78) 200px, #000 260px, #000 calc(100% - var(--emenda)), transparent 100%);
+  }
+}
