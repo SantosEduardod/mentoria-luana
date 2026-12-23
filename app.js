@@ -138,6 +138,70 @@
     else requestAnimationFrame(quadro);
   }
 
+  /* ── Abertura: trilha na base da tela, um ponto por texto ─────────────── */
+  const svg = document.querySelector(".trilha-abertura");
+  if (svg && cine) {
+    const NS = "http://www.w3.org/2000/svg";
+    const linha = svg.querySelector(".ta-linha"), revela = svg.querySelector(".ta-revela"), gPontos = svg.querySelector(".ta-pontos");
+    const cards = [...cine.querySelectorAll(".momento")];
+    let marcos = [], total = 0, pontos = [];
+    const palco = cine.querySelector(".cine-palco");
+    const montar = () => {
+      const base = palco.getBoundingClientRect();
+      const larg = base.width;
+      // trilha baixa, na base da tela (abaixo dos cards): nunca passa pelo rosto dela.
+      // um ponto por texto; o ponto acende quando o texto entra.
+      const H = base.height;
+      const y = celular ? H - 60 : H - Math.max(40, H * 0.055);
+      const x0 = celular ? 26 : larg * 0.1, x1 = celular ? larg - 92 : larg * 0.9; // no celular, termina antes do botão do WhatsApp
+      const pts = cards.map((_, i) => [x0 + (x1 - x0) * i / (cards.length - 1), y + (i % 2 ? -7 : 7)]);
+      let d = `M${pts[0][0]} ${pts[0][1]}`;
+      const medidor = document.createElementNS(NS, "path");
+      svg.appendChild(medidor);
+      marcos = [0];
+      for (let i = 1; i < pts.length; i++) {
+        const [xa, ya] = pts[i - 1], [xb, yb] = pts[i], dx = (xb - xa) * 0.5;
+        const onda = (i % 2 ? -1 : 1) * (celular ? 14 : 22);
+        d += ` C${xa + dx} ${ya + onda} ${xb - dx} ${yb + onda} ${xb} ${yb}`;
+        medidor.setAttribute("d", d);
+        marcos.push(medidor.getTotalLength());
+      }
+      medidor.remove();
+      linha.setAttribute("d", d); revela.setAttribute("d", d);
+      total = marcos[marcos.length - 1];
+      revela.style.strokeDasharray = total;
+      gPontos.textContent = "";
+      pontos = pts.map(([x, y]) => {
+        const c = document.createElementNS(NS, "circle");
+        c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 5);
+        gPontos.appendChild(c); return c;
+      });
+    };
+    // a ponta da linha anda junto com a rolagem: chega ao ponto de cada card quando ele aparece
+    const faixas = cards.map((c) => parseFloat(c.dataset.de || 0));
+    const atualizar = () => {
+      if (total) {
+        const r = cine.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, -r.top / ((cine.offsetHeight - palco.clientHeight) || 1)));
+        let comp = 0;
+        for (let i = 0; i < faixas.length - 1; i++) {
+          const a = faixas[i], b = faixas[i + 1];
+          if (p >= b) comp = marcos[i + 1];
+          else if (p > a) { comp = marcos[i] + (marcos[i + 1] - marcos[i]) * ((p - a) / (b - a)); break; }
+          else break;
+        }
+        revela.style.strokeDashoffset = total - comp;
+        pontos.forEach((c, i) => c.classList.toggle("on", comp >= marcos[i] - 1));
+      }
+      requestAnimationFrame(atualizar);
+    };
+    let t;
+    addEventListener("resize", () => { clearTimeout(t); t = setTimeout(montar, 150); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(montar);
+    montar();
+    if (!reduzir) requestAnimationFrame(atualizar);
+  }
+
   /* ── Parallax leve nas artes ──────────────────────────────────────────── */
   const artes = []; // parallax desligado: mantém os degradês das emendas dentro da seção
   if (artes.length) {

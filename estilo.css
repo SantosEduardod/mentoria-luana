@@ -638,3 +638,72 @@ p.aviso-whats, .final-conteudo p.aviso-whats { margin: 12px 0 0; font-size: 12px
             mask-image: linear-gradient(to right, #000 38%, transparent 96%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .08) 50px, rgb(0 0 0 / .26) 100px, rgb(0 0 0 / .52) 150px, rgb(0 0 0 / .78) 200px, #000 260px, #000 calc(100% - var(--emenda)), transparent 100%);
   }
 }
+
+/* ── Abertura v2: 5 textos sem caixa, névoa creme e trilha na base ─────────
+   (aprovada em 22/12/2026 a partir do teste "Opção 3"). Contraste medido em
+   todos os frames de cada texto: mínimo 4,88:1. Não clarear a névoa nem o
+   dourado #7a5a22 sem medir de novo.                                       */
+.cine--nevoa .momento { isolation: isolate; }
+.cine--nevoa .momento .painel {
+  background: none; border: 0; box-shadow: none; border-radius: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+/* névoa: elipse creme bem maior que o texto, zera na borda (closest-side) */
+.cine--nevoa .momento::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: calc(-1 * var(--nevoa-y, 150px)) calc(-1 * var(--nevoa-x, 210px));
+  background: radial-gradient(closest-side,
+    rgb(251 245 242 / var(--nevoa, .9)) 0%,
+    rgb(251 245 242 / calc(var(--nevoa, .9) * .97)) 50%,
+    rgb(251 245 242 / calc(var(--nevoa, .9) * .86)) 64%,
+    rgb(251 245 242 / calc(var(--nevoa, .9) * .62)) 76%,
+    rgb(251 245 242 / calc(var(--nevoa, .9) * .34)) 86%,
+    rgb(251 245 242 / calc(var(--nevoa, .9) * .12)) 94%,
+    rgb(251 245 242 / 0) 100%);
+}
+.cine--nevoa .momento, .cine--nevoa .momento p, .cine--nevoa .titulo-abertura { color: #2e2620; }
+.cine--nevoa .destaque { font-weight: 400; font-size: clamp(25px, 2.7vw, 40px); line-height: 1.22; }
+.cine--nevoa .titulo-abertura { font-weight: 400; }
+.cine--nevoa .apoio { font-weight: 500; color: #4a3e34; }
+.cine--nevoa .titulo-abertura em, .cine--nevoa .fechamento em { color: #7a5a22; font-style: italic; }
+.cine--nevoa .aviso-whats { color: #4a3e34; }
+.cine--nevoa .aviso-whats a { color: #6b4e1c; }
+.cine--nevoa .momento .painel > * { text-shadow: 0 0 18px rgb(251 245 242 / .55); }
+.cine--nevoa .momento .botao { text-shadow: none; margin-top: 22px; }
+.cine--nevoa .apoio + .botao { margin-top: 24px; }
+/* texto 5: fechamento maior, à direita (no fim o rosto dela fica no centro-esquerda) */
+.fechamento { font-family: var(--fonte-titulo); font-weight: 400; color: #2e2620; font-size: clamp(34px, 3.4vw, 52px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 .2em; }
+.momento--fecho { max-width: 560px; }
+/* texto 1: névoa reforçada (o dourado ficava em 4,3:1 sobre os galhos secos) */
+.cine--nevoa .momento[data-de="0"] { --nevoa: .97; --nevoa-x: 230px; --nevoa-y: 170px; }
+/* trilha: corre na base da tela, abaixo dos textos, por cima da névoa */
+.trilha-abertura { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ta-linha { stroke: rgb(255 255 255 / .35); stroke-width: 1.5; fill: none; }
+.ta-revela { stroke: #c9a46a; stroke-width: 2; fill: none; stroke-linecap: round; filter: drop-shadow(0 0 3px rgb(251 245 242 / .8)); }
+.ta-pontos circle { fill: rgb(251 245 242 / .7); stroke: #c9a46a; stroke-width: 1.5; transition: fill .5s var(--ease); }
+.ta-pontos circle.on { fill: #c9a46a; }
+
+@media (max-width: 760px) {
+  .cine--nevoa .momento .painel { text-align: center; padding: 0 6px; }
+  .cine--nevoa .momento[data-de="0"] .painel { text-align: left; }
+  .cine--nevoa .momento .botao { width: 100%; }
+  .fechamento { font-size: 34px; }
+  /* celular: névoa como degradê que sobe da base da tela */
+  .cine--nevoa .momento::before {
+    inset: calc(-1 * var(--nevoa-topo, 120px)) calc(-1 * var(--gutter)) -100px;
+    background: linear-gradient(to top,
+      rgb(251 245 242 / var(--nevoa, .92)) 0%,
+      rgb(251 245 242 / calc(var(--nevoa, .92) * .97)) 55%,
+      rgb(251 245 242 / calc(var(--nevoa, .92) * .82)) 70%,
+      rgb(251 245 242 / calc(var(--nevoa, .92) * .5)) 82%,
+      rgb(251 245 242 / calc(var(--nevoa, .92) * .2)) 92%,
+      rgb(251 245 242 / 0) 100%);
+  }
+  .cine--nevoa .momento[data-de="0"] { --nevoa: .98; --nevoa-topo: 140px; }
+  .cine--nevoa .destaque { font-family: var(--fonte-texto); font-weight: 600; font-size: 22px; line-height: 1.42; }
+}
+/* movimento reduzido: mostra só o texto 1 (a regra antiga com :first-of-type escondia todos) */
+@media (prefers-reduced-motion: reduce) {
+  .cine--nevoa .momento[data-de="0"] { display: block; opacity: 1; transform: none; filter: none; }
+  .trilha-abertura { display: none; }
+}
