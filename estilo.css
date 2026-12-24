@@ -707,3 +707,18 @@ p.aviso-whats, .final-conteudo p.aviso-whats { margin: 12px 0 0; font-size: 12px
   .cine--nevoa .momento[data-de="0"] { display: block; opacity: 1; transform: none; filter: none; }
   .trilha-abertura { display: none; }
 }
+
+/* ── Abertura: fonte dos textos da caminhada (Opção A, aprovada em 23/12/2026) ──
+   Fraunces 300, a mesma dos títulos do site, no computador e no celular.
+   Itálico só no trecho mais forte, na cor do texto. Botão e aviso seguem em Manrope. */
+#inicio .titulo-abertura, #inicio .apoio, #inicio .destaque {
+  font-family: var(--fonte-titulo); font-weight: 300; font-optical-sizing: auto; text-wrap: balance;
+}
+#inicio .titulo-abertura { line-height: 1.12; }
+#inicio .apoio { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.5; letter-spacing: 0; }
+#inicio .destaque { font-size: clamp(25px, 2.7vw, 40px); line-height: 1.32; letter-spacing: -.01em; }
+#inicio .destaque em, #inicio .apoio em { font-style: italic; color: inherit; }
+@media (max-width: 760px) {
+  #inicio .apoio { font-size: 17px; line-height: 1.5; }
+  #inicio .destaque { font-family: var(--fonte-titulo); font-weight: 300; font-size: 24px; line-height: 1.38; letter-spacing: -.005em; }
+}
